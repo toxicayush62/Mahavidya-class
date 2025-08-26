@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>maha-vidya classes </title>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(to right, #6a11cb, #2575fc);
+            --primary-color: #6a11cb;
+            --text-color-light: #212529; --text-color-dark: #f8f9fa;
+            --bg-light: #f8f9fa; --bg-dark: #121212;
+            --card-bg-light: #fff; --card-bg-dark: #2a2a2a;
+            --border-light: #dee2e6; --border-dark: #495057;
+        }
+        
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-light); color: var(--text-color-light); transition: background-color 0.3s, color 0.3s; }
+        body.dark-mode { background-color: var(--bg-dark); color: var(--text-color-dark); }
+        
+        .app-header { background: var(--primary-gradient); padding: 1rem; color: white; position: sticky; top: 0; z-index: 1020; }
+        .app-header .navbar-brand { font-size: 1.25rem; font-weight: 600; }
+        
+        /* --- बटन और थीम स्विच के लिए नया स्टाइल --- */
+        .header-controls { display: flex; align-items: center; gap: 0.75rem; }
+        .theme-switch-wrapper { display: flex; align-items: center; }
+        
+        /* --- यहाँ बदलाव किया गया है --- */
+        .nav-buttons { 
+            display: flex; 
+            flex-direction: column; /* बटनों को ऊपर-नीचे रखने के लिए */
+            gap: 4px; /* बटनों के बीच थोड़ी जगह */
+        }
+        .nav-buttons .nav-btn { 
+            background-color: transparent; 
+            border: 1px solid rgba(255, 255, 255, 0.5); 
+            color: white; 
+            padding: 0.25rem 0.6rem; /* थोड़ी कम पैडिंग ताकि हेडर बड़ा न लगे */
+            font-size: 0.85rem;
+            border-radius: 6px; /* सभी कोनों पर बॉर्डर रेडियस */
+            text-align: center;
+        }
+        .nav-buttons .nav-btn.active { 
+            background-color: white; 
+            color: var(--primary-color); 
+            border-color: white; 
+            font-weight: 600; 
+        }
+
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.2); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #4cd964; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .card { border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: transform 0.2s; background-color: var(--card-bg-light); color: var(--text-color-light); border-color: var(--border-light); }
+        body.dark-mode .card { background-color: var(--card-bg-dark); color: var(--text-color-dark); border-color: var(--border-dark); }
+        .card:hover { transform: translateY(-5px); }
+
+        .view { display: none; }
+        .view.active { display: block; }
+        
+        #maintenanceViewContainer { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--bg-light); z-index: 9999; align-items: center; justify-content: center; }
+        body.dark-mode #maintenanceViewContainer { background-color: var(--bg-dark); }
+    </style>
+</head>
+<body>
+    <!-- ========= ऐप का मुख्य कंटेनर ========= -->
+    <div id="app-container">
+        <header class="app-header shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <a class="navbar-brand d-flex align-items-center text-white" href="#" onclick="showView('userView')">
+                    <i class="bi bi-qr-code fs-3 me-2"></i>
+                    <span id="navbar-title"></span>
+                </a>
+                <div class="header-controls">
+                    <div class="theme-switch-wrapper">
+                        <i class="bi bi-sun-fill"></i>
+                        <label class="theme-switch mx-1"><input type="checkbox" id="theme-checkbox"><span class="slider"></span></label>
+                        <i class="bi bi-moon-stars-fill"></i>
+                    </div>
+                    <!-- --- यह HTML वैसा ही है, CSS इसे बदल देगा --- -->
+                    <div class="nav-buttons">
+                        <button id="showHistoryBtn" class="nav-btn">मेरी खरीद</button>
+                        <button id="showUserViewBtn" class="nav-btn active">होम</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main class="container">
+            <!-- होम व्यू -->
+            <div id="userView" class="view active">
+                <div id="slider-container" class="mt-3"></div>
+                <div id="notice-board-container" class="mt-4"></div>
+                <h2 class="border-bottom pb-2 mb-3 mt-4">हमारे कोर्सेस</h2>
+                <div id="course-list" class="row g-3"></div>
+            </div>
+            <!-- खरीद इतिहास व्यू -->
+            <div id="historyView" class="view mt-4">
+                <h2 class="border-bottom pb-2 mb-3 fw-bold">मेरी खरीद का इतिहास</h2>
+                <div class="card shadow-sm mb-4"><div class="card-body"><p class="card-title">अपना खरीद इतिहास देखने के लिए कृपया अपना 10 अंकों का मोबाइल नंबर दर्ज करें।</p><form id="historyLookupForm" class="d-flex"><input type="tel" id="historyPhoneInput" class="form-control me-2" placeholder="मोबाइल नंबर" required maxlength="10" pattern="\d{10}"><button type="submit" class="btn text-white" style="background: var(--primary-gradient); border: none;">खोजें</button></form></div></div>
+                <div id="historyResults"></div>
+            </div>
+            <!-- कोर्स खरीदें व्यू -->
+            <div id="buyCourseView" class="view mt-4">
+                <button class="btn btn-sm btn-outline-secondary mb-3" onclick="showView('userView')"><i class="bi bi-arrow-left"></i> वापस जाएं</button>
+                <div class="row justify-content-center"><div class="col-md-8"><div id="buyCourseContent"></div></div></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========= मेंटेनेंस व्यू ========= -->
+    <div id="maintenanceViewContainer" class="text-center">
+        <div>
+            <img id="maintenanceImage" src="" alt="Maintenance" class="img-fluid rounded mb-4" style="max-height: 250px;">
+            <h3 class="fw-bold">ऐप मेंटेनेंस मोड में है</h3>
+            <p id="maintenanceMessage" class="lead text-muted"></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // जावास्क्रिप्ट में कोई बदलाव नहीं किया गया है।
+    document.addEventListener('DOMContentLoaded', () => {
+        let appData = {};
+        const defaultData = {
+            adminDetails: { appName: 'महाविद्यालय क्लासेस' },
+            maintenanceMode: { isActive: false, message: 'हम जल्द ही वापस आएंगे!', imageUrl: 'https://img.icons8.com/color/256/maintenance.png' },
+            courses: [], sliders: [], notices: [], purchaseRequests: []
+        };
+        const statusMap = { Pending: 'warning', Accepted: 'success', Rejected: 'danger', Completed: 'info' };
+        const statusText = { Pending: 'पेंडिंग', Accepted: 'स्वीकृत', Rejected: 'अस्वीकृत', Completed: 'पूर्ण' };
+
+        function loadData() { appData = JSON.parse(localStorage.getItem('tutorAppData')) || JSON.parse(JSON.stringify(defaultData)); }
+        function saveData() { localStorage.setItem('tutorAppData', JSON.stringify(appData)); }
+
+        const appContainer = document.getElementById('app-container');
+        const maintenanceContainer = document.getElementById('maintenanceViewContainer');
+
+        function checkMaintenanceMode() {
+            const isMaintenance = appData.maintenanceMode && appData.maintenanceMode.isActive;
+            if (isMaintenance) {
+                appContainer.style.display = 'none';
+                maintenanceContainer.style.display = 'flex';
+                document.getElementById('maintenanceImage').src = appData.maintenanceMode.imageUrl;
+                document.getElementById('maintenanceMessage').textContent = appData.maintenanceMode.message;
+            } else {
+                appContainer.style.display = 'block';
+                maintenanceContainer.style.display = 'none';
+            }
+        }
+        
+        function renderAllUserContent() {
+            document.getElementById('navbar-title').textContent = appData.adminDetails.appName;
+            renderSliders();
+            renderNotices();
+            renderUserCourses();
+        }
+
+        function renderUserCourses() {
+            const container = document.getElementById('course-list');
+            container.innerHTML = (appData.courses && appData.courses.length > 0) ? appData.courses.map(c =>
+                `<div class="col-6 d-flex align-items-stretch">
+                    <div class="card w-100" style="cursor:pointer;" onclick="showBuyCourseView(${c.id})">
+                        ${c.imageUrl ? `<img src="${c.imageUrl}" class="card-img-top" alt="${c.name}" style="height: 120px; object-fit: cover;">` : ''}
+                        <div class="card-body d-flex flex-column p-2">
+                            <h6 class="card-title fw-bold mb-1">${c.name}</h6>
+                            <p class="card-text text-muted small flex-grow-1">${(c.details || '').substring(0, 40)}...</p>
+                            <h5 class="fw-bold mt-2 mb-0" style="color: var(--primary-color);">₹${c.price}</h5>
+                        </div>
+                        <div class="card-footer p-2 border-0 bg-transparent">
+                           <button class="btn text-white w-100 fw-bold py-1" style="background: var(--primary-gradient); border: none;">अभी खरीदें</button>
+                        </div>
+                    </div>
+                </div>`
+            ).join('') : '<p class="text-center col-12">अभी कोई कोर्स उपलब्ध नहीं है।</p>';
+        }
+
+        const themeCheckbox = document.getElementById('theme-checkbox');
+        themeCheckbox.addEventListener('change', () => { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); });
+        function applyTheme() { if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); themeCheckbox.checked = true; } }
+
+        const allViews = document.querySelectorAll('.view');
+        const userViewBtn = document.getElementById('showUserViewBtn');
+        const historyBtn = document.getElementById('showHistoryBtn');
+        window.showView = (viewId) => {
+            allViews.forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            userViewBtn.classList.toggle('active', ['userView', 'buyCourseView'].includes(viewId));
+            historyBtn.classList.toggle('active', viewId === 'historyView');
+        };
+        userViewBtn.addEventListener('click', () => showView('userView'));
+        historyBtn.addEventListener('click', () => showView('historyView'));
+
+        function renderSliders() { const container = document.getElementById('slider-container'); if (!appData.sliders || appData.sliders.length === 0) { container.innerHTML = ''; return; } const items = appData.sliders.map((s, i) => `<div class="carousel-item ${i === 0 ? 'active' : ''}"><a href="${s.targetUrl}" target="_blank"><img src="${s.imageUrl}" class="d-block w-100 rounded" style="max-height: 250px; object-fit: cover;" alt="Slider"></a></div>`).join(''); container.innerHTML = `<div id="imageCarousel" class="carousel slide" data-bs-ride="carousel"><div class="carousel-inner">${items}</div><button class="carousel-control-prev" type="button" data-bs-target="#imageCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button><button class="carousel-control-next" type="button" data-bs-target="#imageCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button></div>`;}
+        function renderNotices() { const container = document.getElementById('notice-board-container'); if (!appData.notices || appData.notices.length === 0) { container.innerHTML = ''; return; } container.innerHTML = `<div class="card mb-4"><div class="card-body"><h5 class="card-title fw-bold"><i class="bi bi-megaphone-fill text-primary"></i> नवीनतम नोटिस</h5><ul class="list-unstyled mb-0">${appData.notices.slice(0, 3).map(n => `<li class="border-bottom py-2">${n.text}</li>`).join('')}</ul></div></div>`;}
+        window.showBuyCourseView = (courseId) => { const c = appData.courses.find(c => c.id === courseId); document.getElementById('buyCourseContent').innerHTML = `<h2 class="fw-bold">आप "${c.name}" खरीद रहे हैं</h2><p class="text-muted">कीमत: ₹${c.price}</p><div class="card my-4"><div class="card-header fw-bold">1. भुगतान करें</div><div class="card-body text-center"><p>कृपया ₹${c.price} का भुगतान करें।</p><p><strong>UPI ID:</strong> ${appData.adminDetails.upiId}</p><img src="${appData.adminDetails.qrUrl}" alt="QR Code" class="img-fluid mb-3 rounded" style="max-width: 200px;"></div></div><div class="card"><div class="card-header fw-bold">2. अनुरोध सबमिट करें</div><div class="card-body"><form id="purchaseForm"><div class="mb-3"><label class="form-label">आपका फ़ोन नंबर</label><input type="tel" id="userPhone" class="form-control" required placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" pattern="\\d{10}"></div><div class="mb-3"><label class="form-label">UTR / ट्रांजेक्शन ID</label><input type="text" id="utrId" class="form-control" required></div><button type="submit" class="btn text-white w-100" style="background: var(--primary-gradient); border:none;">अनुरोध सबमिट करें</button></form></div></div>`; document.getElementById('purchaseForm').addEventListener('submit', (e) => submitPurchase(e, c.id)); showView('buyCourseView'); };
+        window.submitPurchase = (event, courseId) => { event.preventDefault(); const course = appData.courses.find(c => c.id === courseId); appData.purchaseRequests.push({ id: Date.now(), courseName: course.name, userPhone: userPhone.value, utrId: utrId.value, status: 'Pending' }); saveData(); alert('आपका खरीद अनुरोध भेज दिया गया है।'); showView('userView'); };
+        document.getElementById('historyLookupForm').addEventListener('submit', (e) => { e.preventDefault(); const phone = document.getElementById('historyPhoneInput').value; const userHistory = appData.purchaseRequests.filter(req => req.userPhone === phone).reverse(); const resultsContainer = document.getElementById('historyResults'); if(userHistory.length === 0) { resultsContainer.innerHTML = `<div class="alert alert-warning">इस नंबर (${phone}) के लिए कोई खरीद रिकॉर्ड नहीं मिला।</div>`; return; } resultsContainer.innerHTML = `<h5>${phone} के लिए परिणाम:</h5><div class="table-responsive"><table class="table table-bordered table-hover"><thead class="table-light"><tr><th>कोर्स का नाम</th><th>UTR ID</th><th>स्थिति</th></tr></thead><tbody>${userHistory.map(req => `<tr><td>${req.courseName}</td><td>${req.utrId}</td><td><span class="badge bg-${statusMap[req.status]}">${statusText[req.status]}</span></td></tr>`).join('')}</tbody></table></div>`; });
+
+        loadData();
+        checkMaintenanceMode();
+        if (!appData.maintenanceMode || !appData.maintenanceMode.isActive) {
+            renderAllUserContent();
+        }
+        showView('userView');
+        applyTheme();
+    });
+    </script>
+</body>
+</html>
